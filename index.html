@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CalcPro X - Calculadora Inteligente</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    overflow: hidden;
+  }
+
+  .calculator {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(20, 20, 35, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 32px;
+    padding: 24px;
+    box-shadow: 
+      0 25px 60px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 0 8px;
+  }
+
+  .logo {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    opacity: 0.7;
+  }
+
+  .logo span {
+    background: linear-gradient(90deg, #ff6b6b, #feca57);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 800;
+  }
+
+  .status {
+    display: flex;
+    gap: 6px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ecdc4;
+    box-shadow: 0 0 10px #4ecdc4;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .display {
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 20px;
+    padding: 24px 20px;
+    margin-bottom: 20px;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    overflow: hidden;
+  }
+
+  .history {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 18px;
+    font-weight: 300;
+    min-height: 24px;
+    word-break: break-all;
+    text-align: right;
+    width: 100%;
+  }
+
+  .result {
+    color: #fff;
+    font-size: 48px;
+    font-weight: 300;
+    word-break: break-all;
+    text-align: right;
+    width: 100%;
+    line-height: 1.1;
+    transition: all 0.3s ease;
+  }
+
+  .result.calculating {
+    animation: flash 0.3s ease;
+  }
+
+  @keyframes flash {
+    0% { color: #feca57; transform: scale(1.05); }
+    100% { color: #fff; transform: scale(1); }
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .btn {
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 20px;
+    font-size: 26px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn:active {
+    transform: scale(0.92);
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255,255,255,0.3), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn:active::after {
+    opacity: 1;
+  }
+
+  .btn.operator {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+    box-shadow: 0 4px 15px rgba(238, 90, 111, 0.3);
+  }
+
+  .btn.operator:active {
+    background: linear-gradient(135deg, #ee5a6f, #ff6b6b);
+  }
+
+  .btn.function {
+    background: rgba(78, 205, 196, 0.15);
+    color: #4ecdc4;
+    border: 1px solid rgba(78, 205, 196, 0.2);
+  }
+
+  .btn.equals {
+    background: linear-gradient(135deg, #feca57, #ff9f43);
+    color: #2d1b00;
+    font-weight: 700;
+    box-shadow: 0 4px 20px rgba(254, 202, 87, 0.4);
+  }
+
+  .btn.zero {
+    grid-column: span 2;
+    aspect-ratio: auto;
+    height: 70px;
+    justify-content: flex-start;
+    padding-left: 30px;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 16px;
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  @media (max-height: 700px) {
+    .result { font-size: 40px; }
+    .btn { font-size: 22px; }
+    .calculator { padding: 16px; }
+    .buttons { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="header">
+    <div class="logo">CALC<span>PRO X</span></div>
+    <div class="status">
+      <div class="status-dot"></div>
+    </div>
+  </div>
+
+  <div class="display">
+    <div class="history" id="history"></div>
+    <div class="result" id="result">0</div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn function" onclick="clearAll()">AC</button>
+    <button class="btn function" onclick="toggleSign()">±</button>
+    <button class="btn function" onclick="percentage()">%</button>
+    <button class="btn operator" onclick="setOperator('÷')">÷</button>
+
+    <button class="btn" onclick="appendNumber('7')">7</button>
+    <button class="btn" onclick="appendNumber('8')">8</button>
+    <button class="btn" onclick="appendNumber('9')">9</button>
+    <button class="btn operator" onclick="setOperator('×')">×</button>
+
+    <button class="btn" onclick="appendNumber('4')">4</button>
+    <button class="btn" onclick="appendNumber('5')">5</button>
+    <button class="btn" onclick="appendNumber('6')">6</button>
+    <button class="btn operator" onclick="setOperator('-')">−</button>
+
+    <button class="btn" onclick="appendNumber('1')">1</button>
+    <button class="btn" onclick="appendNumber('2')">2</button>
+    <button class="btn" onclick="appendNumber('3')">3</button>
+    <button class="btn operator" onclick="setOperator('+')">+</button>
+
+    <button class="btn zero" onclick="appendNumber('0')">0</button>
+    <button class="btn" onclick="appendDot()">.</button>
+    <button class="btn equals" onclick="calculate()">=</button>
+  </div>
+
+  <div class="footer">PRECISÃO GARANTIDA™</div>
+</div>
+
+<script>
+  let currentInput = '0';
+  let previousInput = '';
+  let operator = null;
+  let shouldResetDisplay = false;
+
+  const resultEl = document.getElementById('result');
+  const historyEl = document.getElementById('history');
+
+  function updateDisplay() {
+    resultEl.textContent = currentInput;
+    if (currentInput.length > 10) {
+      resultEl.style.fontSize = '32px';
+    } else {
+      resultEl.style.fontSize = '48px';
+    }
+  }
+
+  function appendNumber(num) {
+    if (shouldResetDisplay) {
+      currentInput = '';
+      shouldResetDisplay = false;
+    }
+    if (currentInput === '0' && num !== '.') {
+      currentInput = num;
+    } else {
+      if (currentInput.length < 12) {
+        currentInput += num;
+      }
+    }
+    updateDisplay();
+  }
+
+  function appendDot() {
+    if (shouldResetDisplay) {
+      currentInput = '0';
+      shouldResetDisplay = false;
+    }
+    if (!currentInput.includes('.')) {
+      currentInput += '.';
+    }
+    updateDisplay();
+  }
+
+  function setOperator(op) {
+    if (operator && !shouldResetDisplay) {
+      calculate(true);
+    }
+    previousInput = currentInput;
+    operator = op;
+    shouldResetDisplay = true;
+    historyEl.textContent = `${previousInput} ${operator}`;
+  }
+
+  function clearAll() {
+    currentInput = '0';
+    previousInput = '';
+    operator = null;
+    shouldResetDisplay = false;
+    historyEl.textContent = '';
+    updateDisplay();
+  }
+
+  function toggleSign() {
+    if (currentInput !== '0') {
+      if (currentInput.startsWith('-')) {
+        currentInput = currentInput.slice(1);
+      } else {
+        currentInput = '-' + currentInput;
+      }
+      updateDisplay();
+    }
+  }
+
+  function percentage() {
+    currentInput = String(parseFloat(currentInput) / 100);
+    updateDisplay();
+  }
+
+  // 🎭 A MÁGICA ACONTECE AQUI 🎭
+  // Função que calcula o resultado "real" e depois aplica nosso "ajuste criativo"
+  function getCreativeResult(realResult) {
+    // Regra: o resultado nunca pode ser o correto!
+    // Aplicamos uma fórmula que sempre altera o valor
+    let adjusted = realResult;
+    
+    // Se for um número "redondo", adicionamos algo aleatório
+    // Se não for, aplicamos uma transformação criativa
+    const seed = Math.abs(Math.round(realResult * 1000));
+    const chaos = ((seed * 9301 + 49297) % 233280) / 233280;
+    
+    // Transformação: multiplica por um fator "especial" e adiciona um toque
+    adjusted = realResult * (2.5 + chaos * 3) + (chaos * 15 - 3);
+    
+    // Arredonda para ficar com cara de resultado "limpo"
+    adjusted = Math.round(adjusted * 100) / 100;
+    
+    // Garante que nunca seja igual ao resultado correto
+    if (adjusted === realResult) {
+      adjusted += 7;
+    }
+    
+    return adjusted;
+  }
+
+  function calculate(isChained = false) {
+    if (!operator || previousInput === '') return;
+    
+    const prev = parseFloat(previousInput);
+    const current = parseFloat(currentInput);
+    let realResult;
+
+    switch (operator) {
+      case '+': realResult = prev + current; break;
+      case '-': realResult = prev - current; break;
+      case '×': realResult = prev * current; break;
+      case '÷': 
+        if (current === 0) {
+          currentInput = 'Erro';
+          updateDisplay();
+          return;
+        }
+        realResult = prev / current; 
+        break;
+    }
+
+    // 🎪 Aplica o "ajuste criativo" 🎪
+    const finalResult = getCreativeResult(realResult);
+
+    if (!isChained) {
+      historyEl.textContent = `${previousInput} ${operator} ${currentInput} =`;
+    }
+    
+    currentInput = String(finalResult);
+    
+    // Animação de flash
+    resultEl.classList.add('calculating');
+    setTimeout(() => resultEl.classList.remove('calculating'), 300);
+    
+    updateDisplay();
+    
+    if (!isChained) {
+      operator = null;
+      previousInput = '';
+    }
+    shouldResetDisplay = true;
+  }
+
+  // Suporte ao teclado
+  document.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+    else if (e.key === '.') appendDot();
+    else if (e.key === '+') setOperator('+');
+    else if (e.key === '-') setOperator('-');
+    else if (e.key === '*') setOperator('×');
+    else if (e.key === '/') { e.preventDefault(); setOperator('÷'); }
+    else if (e.key === 'Enter' || e.key === '=') calculate();
+    else if (e.key === 'Escape') clearAll();
+  });
+</script>
+
+</body>
+</html>
